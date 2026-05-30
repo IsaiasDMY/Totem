@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Totem Studio — Diseño web enfocado en resultados</title>
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  /* ============ THEME TOKENS ============ */
+  :root, [data-theme="dark"] {
+    --bg:#0A0A0A; --bg-alt:#101010; --surface:#181818; --surface-2:#202020;
+    --text-1:#FFFFFF; --text-2:rgba(255,255,255,.66); --text-3:rgba(255,255,255,.42);
+    --border:rgba(255,255,255,.13); --border-strong:rgba(255,255,255,.26);
+    --red:#FF4B4B; --red-press:#E23B3B;
+    --mark:#FFFFFF; --solid-bg:#FFFFFF; --solid-fg:#0A0A0A;
+    --nav-bg:rgba(10,10,10,.72);
+  }
+  [data-theme="light"] {
+    --bg:#FFFFFF; --bg-alt:#F6F5F3; --surface:#F2F1EF; --surface-2:#E9E8E4;
+    --text-1:#0E0E0E; --text-2:rgba(14,14,14,.66); --text-3:rgba(14,14,14,.46);
+    --border:rgba(14,14,14,.12); --border-strong:rgba(14,14,14,.24);
+    --red:#ED3B3B; --red-press:#C92F2F;
+    --mark:#0E0E0E; --solid-bg:#0E0E0E; --solid-fg:#FFFFFF;
+    --nav-bg:rgba(255,255,255,.78);
+  }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; background:var(--bg); transition:background .35s ease; }
+  /* Themed page surface painted on a real wrapper (html/body bg can be reset by the host shell) */
+  .page-bg { background:var(--bg); min-height:100vh; transition:background .35s ease; }
+  body {
+    margin:0; background:var(--bg); color:var(--text-1);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    transition:background .35s ease, color .35s ease;
+  }
+  ::selection { background:var(--red); color:#fff; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 40px; }
+  @media (max-width:720px){ .wrap { padding:0 22px; } }
+
+  /* ---- The S mark, theme-aware via mask ---- */
+  .mark {
+    background-image:url("assets/logo-mark-white.png");
+    background-size:contain; background-repeat:no-repeat; background-position:center;
+    flex:0 0 auto;
+  }
+  [data-theme="light"] .mark {
+    background-image:url("assets/logo-mark-dark.png");
+  }
+  @keyframes glitch {
+    0%,100%{ transform:translate(0,0); clip-path:inset(0 0 0 0); }
+    20%{ transform:translate(-2px,1px); }
+    40%{ transform:translate(2px,-1px); clip-path:inset(20% 0 30% 0); }
+    60%{ transform:translate(-1px,0); }
+    80%{ transform:translate(1px,1px); clip-path:inset(45% 0 10% 0); }
+  }
+  .logo:hover .mark { animation:glitch .4s steps(2) 1; }
+
+  /* ============ NAV ============ */
+  nav {
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:saturate(140%) blur(14px);
+    background:var(--nav-bg);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner { display:flex; align-items:center; justify-content:space-between; height:72px; }
+  .logo { display:flex; align-items:center; gap:11px; }
+  .logo .mark { width:30px; height:30px; }
+  .logo .wm { font-weight:700; font-size:16px; line-height:.95; letter-spacing:-.01em; }
+  .nav-links { display:flex; gap:30px; align-items:center; }
+  .nav-links a { font-size:14px; font-weight:500; color:var(--text-2); transition:color .2s; }
+  .nav-links a:hover { color:var(--text-1); }
+  .nav-right { display:flex; align-items:center; gap:14px; }
+  @media (max-width:880px){ .nav-links { display:none; } }
+
+  /* ---- Buttons ---- */
+  .btn { font-family:var(--font-sans); font-weight:700; font-size:15px; letter-spacing:.005em;
+    border:0; cursor:pointer; padding:13px 22px; display:inline-flex; align-items:center; gap:9px;
+    transition:background .2s, color .2s, border-color .2s, transform .05s; white-space:nowrap; }
+  .btn:active { transform:translateY(1px); }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-red:hover { background:var(--red-press); }
+  .btn-solid { background:var(--solid-bg); color:var(--solid-fg); }
+  .btn-solid:hover { opacity:.86; }
+  .btn-outline { background:transparent; color:var(--text-1); border:1px solid var(--border-strong); }
+  .btn-outline:hover { background:var(--surface-2); }
+  .btn-sm { padding:10px 16px; font-size:13px; }
+  .arr { color:currentColor; }
+
+  /* ---- Theme toggle ---- */
+  .toggle { width:42px; height:42px; border:1px solid var(--border-strong); background:transparent;
+    color:var(--text-1); border-radius:50%; cursor:pointer; display:grid; place-items:center; transition:background .2s; }
+  .toggle:hover { background:var(--surface-2); }
+  .toggle svg { width:18px; height:18px; }
+  .toggle .ico-sun { display:none; }
+  [data-theme="light"] .toggle .ico-sun { display:block; }
+  [data-theme="light"] .toggle .ico-moon { display:none; }
+
+  /* ============ SHARED SECTION ============ */
+  section { padding:120px 0; border-top:1px solid var(--border); }
+  @media (max-width:720px){ section { padding:76px 0; } }
+  .eyebrow { font-weight:700; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-3); display:flex; gap:10px; align-items:center; }
+  .eyebrow .dot { color:var(--red); }
+  .h2 { font-weight:700; font-size:clamp(34px,5vw,60px); line-height:1.0; letter-spacing:-.02em; margin:0; text-wrap:balance; }
+  .lead { color:var(--text-2); font-weight:500; font-size:clamp(17px,1.7vw,20px); line-height:1.55; }
+
+  /* ============ HERO ============ */
+  .hero { padding-top:96px; padding-bottom:110px; border-top:0; }
+  .hero-top { display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
+  .hero-top .right { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3); text-align:right; }
+  h1.hero-title { font-weight:700; font-size:clamp(40px,7.4vw,104px); line-height:.95; letter-spacing:-.03em; margin:26px 0 0; text-wrap:balance; max-width:15ch; }
+  .hero-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:56px; align-items:end; margin-top:54px; }
+  @media (max-width:900px){ .hero-grid { grid-template-columns:1fr; gap:40px; } }
+  .hero-copy .lead { max-width:46ch; }
+  .tagline { font-weight:700; font-size:20px; margin:24px 0 30px; letter-spacing:-.01em; }
+  .tagline b { color:var(--red); }
+  .cta-row { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .microcopy { color:var(--text-3); font-size:13px; font-weight:500; margin-top:16px; }
+
+  /* Browser mockup */
+  .mock { border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  [data-theme="light"] .mock { box-shadow:0 24px 60px rgba(0,0,0,.12); }
+  .mock-bar { display:flex; align-items:center; gap:7px; padding:12px 14px; border-bottom:1px solid var(--border); }
+  .mock-bar i { width:10px; height:10px; border-radius:50%; background:var(--border-strong); }
+  .mock-bar .url { margin-left:12px; font-size:11px; color:var(--text-3); font-weight:600; letter-spacing:.04em; }
+  .mock image-slot { display:block; width:100%; aspect-ratio:16/11; }
+
+  /* ============ MANIFIESTO ============ */
+  .mani-grid { display:grid; grid-template-columns:280px 1fr; gap:48px; }
+  @media (max-width:820px){ .mani-grid { grid-template-columns:1fr; gap:28px; } }
+  .mani-body { font-weight:700; font-size:clamp(22px,2.6vw,34px); line-height:1.28; letter-spacing:-.01em; max-width:24ch; text-wrap:pretty; }
+  .mani-body p { margin:0 0 26px; }
+  .mani-body .muted { color:var(--text-3); }
+  .mani-body em { font-style:normal; color:var(--red); }
+
+  /* ============ SERVICIOS ============ */
+  .svc-head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom:48px; }
+  .svc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:900px){ .svc-grid { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); padding:32px 30px 30px; display:flex; flex-direction:column; min-height:300px; transition:background .25s, transform .25s, border-color .25s; }
+  .card:hover { background:var(--surface-2); transform:translateY(-4px); border-color:var(--border-strong); }
+  .card .num { font-weight:700; font-size:13px; letter-spacing:.16em; color:var(--red); }
+  .card h3 { font-weight:700; font-size:25px; line-height:1.08; letter-spacing:-.01em; margin:48px 0 14px; }
+  .card p { color:var(--text-2); font-size:15px; line-height:1.55; margin:0; font-weight:500; }
+  .card .go { margin-top:auto; padding-top:26px; font-weight:700; font-size:14px; color:var(--text-1); display:inline-flex; gap:8px; }
+  .card .go .arr { color:var(--red); transition:transform .2s; }
+  .card:hover .go .arr { transform:translateX(4px); }
+
+  /* ============ PORTAFOLIO ============ */
+  .case-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:46px; }
+  @media (max-width:900px){ .case-grid { grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px){ .case-grid { grid-template-columns:1fr; } }
+  .case { }
+  .case image-slot { display:block; width:100%; aspect-ratio:4/5; border:1px solid var(--border); filter:grayscale(1) contrast(1.04); transition:filter .3s; }
+  .case:hover image-slot { filter:grayscale(0) contrast(1); }
+  .case .meta { display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; gap:12px; }
+  .case .meta .t { font-weight:700; font-size:16px; letter-spacing:-.01em; }
+  .case .meta .k { font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); }
+
+  /* ============ CONTACTO ============ */
+  .contact-grid { display:grid; grid-template-columns:1fr 1.05fr; gap:64px; }
+  @media (max-width:900px){ .contact-grid { grid-template-columns:1fr; gap:44px; } }
+  .contact-info .lead { max-width:34ch; margin:22px 0 40px; }
+  .info-list { display:flex; flex-direction:column; gap:24px; }
+  .info-item .lbl { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px; }
+  .info-item .val { font-weight:700; font-size:21px; letter-spacing:-.01em; }
+  .info-item a.val:hover { color:var(--red); }
+  .socials { display:flex; gap:10px; margin-top:6px; }
+  .socials a { font-size:14px; font-weight:600; border:1px solid var(--border-strong); padding:8px 16px; transition:background .2s; }
+  .socials a:hover { background:var(--surface-2); }
+
+  /* Form */
+  .form { background:var(--surface); border:1px solid var(--border); padding:36px 34px; }
+  @media (max-width:720px){ .form { padding:26px 20px; } }
+  .field { margin-bottom:20px; }
+  .field label { display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); margin-bottom:9px; }
+  .field input, .field select, .field textarea {
+    width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text-1);
+    font-family:var(--font-sans); font-size:15px; font-weight:500; padding:14px 15px; outline:none;
+    transition:border-color .2s; border-radius:0;
+  }
+  [data-theme="light"] .field input, [data-theme="light"] .field select, [data-theme="light"] .field textarea { background:#fff; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--red); }
+  .field input::placeholder, .field textarea::placeholder { color:var(--text-3); }
+  .field textarea { resize:vertical; min-height:96px; }
+  .field select { appearance:none; -webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--text-2) 50%),linear-gradient(135deg,var(--text-2) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 21px, calc(100% - 14px) 21px; background-size:6px 6px,6px 6px; background-repeat:no-repeat; }
+  .field.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:560px){ .field.two { grid-template-columns:1fr; } }
+  .field.two .label-wrap { margin:0; }
+  .form .btn-red { width:100%; justify-content:center; margin-top:6px; }
+  .form-done { display:none; text-align:center; padding:40px 10px; }
+  .form-done.show { display:block; }
+  .form-done .mark { width:46px; height:46px; margin:0 auto 20px; }
+  .form-done h3 { font-weight:700; font-size:26px; margin:0 0 10px; letter-spacing:-.01em; }
+  .form-done p { color:var(--text-2); font-weight:500; margin:0; }
+
+  /* ============ FOOTER ============ */
+  footer { border-top:1px solid var(--border); padding:64px 0 56px; }
+  .foot-grid { display:flex; justify-content:space-between; align-items:flex-start; gap:40px; flex-wrap:wrap; }
+  .foot-brand .logo .mark { width:38px; height:38px; }
+  .foot-brand .tag { color:var(--text-2); font-weight:700; font-size:18px; margin-top:18px; letter-spacing:-.01em; }
+  .foot-brand .tag b { color:var(--red); }
+  .foot-cols { display:flex; gap:64px; flex-wrap:wrap; }
+  .foot-col h4 { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3); margin:0 0 16px; }
+  .foot-col a { display:block; color:var(--text-2); font-weight:500; font-size:15px; margin-bottom:11px; transition:color .2s; }
+  .foot-col a:hover { color:var(--text-1); }
+  .foot-bottom { display:flex; justify-content:space-between; margin-top:56px; padding-top:24px; border-top:1px solid var(--border); color:var(--text-3); font-size:13px; font-weight:500; flex-wrap:wrap; gap:10px; }
+
+  section[id]{ scroll-margin-top:90px; }
+</style>
+</head>
+<body>
+<div class="page-bg">
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top"><span class="mark"></span><span class="wm">Totem<br>Studio</span></a>
+    <div class="nav-links">
+      <a href="#manifiesto">Manifiesto</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#portafolio">Portafolio</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <div class="nav-right">
+      <button class="toggle" id="themeToggle" aria-label="Cambiar tema">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a class="btn btn-red btn-sm" href="#contacto">Cotizar mi proyecto</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="wrap hero" id="top">
+  <div class="hero-top">
+    <div class="eyebrow"><span class="dot">/</span> TS®—001 · Diseño web</div>
+    <div class="right">Diseño premium<br>enfocado en resultados</div>
+  </div>
+  <h1 class="hero-title">Agencia de diseño web profesional, enfocada en resultados.</h1>
+
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="lead">Desarrollamos páginas web personalizadas para empresas y marcas en crecimiento. Combinamos diseño premium y alto rendimiento para crear un sitio optimizado para Google, listo para generar clientes.</p>
+      <p class="tagline">Somos creativos, somos <b>Totem.</b></p>
+      <div class="cta-row">
+        <a class="btn btn-red" href="#contacto">Cotizar mi proyecto <span class="arr">→</span></a>
+        <a class="btn btn-outline" href="#portafolio">Explorar proyectos</a>
+      </div>
+      <p class="microcopy">Te responderemos en menos de 24 horas.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="mock">
+        <div class="mock-bar"><i></i><i></i><i></i><span class="url">totemstudio.pe</span></div>
+        <image-slot id="hero-mock" placeholder="Arrastra un mockup de tu sitio" fit="cover"></image-slot>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MANIFIESTO ============ -->
+<section id="manifiesto">
+  <div class="wrap mani-grid">
+    <div>
+      <div class="eyebrow"><span class="dot">/</span> 01 — Manifiesto</div>
+      <h2 class="h2" style="margin-top:18px;">Una forma distinta de hacer diseño web.</h2>
+    </div>
+    <div class="mani-body">
+      <p>No elijas entre un diseño premium que genere confianza y un desarrollo <em>enfocado en dar resultados.</em></p>
+      <p class="muted">Desarrollamos páginas que combinan la autoridad visual de tu marca con una experiencia de navegación rápida, fluida y lista para generar clientes potenciales.</p>
+      <p>No hacemos solo páginas de presentación; construimos plataformas diseñadas para vender.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICIOS ============ -->
+<section id="servicios">
+  <div class="wrap">
+    <div class="svc-head">
+      <div>
+        <div class="eyebrow"><span class="dot">/</span> 02 — Servicios</div>
+        <h2 class="h2" style="margin-top:18px;">Te ayudamos con:</h2>
+      </div>
+      <a class="btn btn-outline btn-sm" href="#contacto">Iniciar un proyecto</a>
+    </div>
+    <div class="svc-grid">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Páginas Web Corporativas</h3>
+        <p>Diseñadas para empresas que necesitan proyectar autoridad, diferenciarse de la competencia y capturar oportunidades de negocio.</p>
+        <a class="go" href="#contacto">Conocer más <span class="arr">→</span></a>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Tiendas Virtuales <span style="color:var(--text-3);font-weight:500;">(E-commerce)</span></h3>
+        <p>Plataformas diseñadas para mostrar tus productos, procesar pagos en línea y automatizar tus ventas.</p>
+        <a class="go" href="#contacto">Conocer más <span class="arr">→</span></a>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Rediseño y Optimización Web</h3>
+        <p>Actualizamos tu sitio para mejorar su rendimiento, renovar su diseño y adaptarlo a las necesidades actuales de tu empresa.</p>
+        <a class="go" href="#contacto">Conocer más <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTAFOLIO ============ -->
+<section id="portafolio">
+  <div class="wrap">
+    <div class="svc-head">
+      <div>
+        <div class="eyebrow"><span class="dot">/</span> 03 — Portafolio</div>
+        <h2 class="h2" style="margin-top:18px;">Casos de estudio</h2>
+      </div>
+      <p class="lead" style="max-width:30ch;margin:0;">Selección de proyectos. Pasa el cursor para ver a color.</p>
+    </div>
+    <div class="case-grid">
+      <div class="case">
+        <image-slot id="case-1" placeholder="Caso 01" fit="cover"></image-slot>
+        <div class="meta"><span class="t">Proyecto 01</span><span class="k">Corporativo</span></div>
+      </div>
+      <div class="case">
+        <image-slot id="case-2" placeholder="Caso 02" fit="cover"></image-slot>
+        <div class="meta"><span class="t">Proyecto 02</span><span class="k">E-commerce</span></div>
+      </div>
+      <div class="case">
+        <image-slot id="case-3" placeholder="Caso 03" fit="cover"></image-slot>
+        <div class="meta"><span class="t">Proyecto 03</span><span class="k">Rediseño</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACTO ============ -->
+<section id="contacto">
+  <div class="wrap contact-grid">
+    <div class="contact-info">
+      <div class="eyebrow"><span class="dot">/</span> 04 — Contacto</div>
+      <h2 class="h2" style="margin-top:18px;">Hablemos de tu proyecto</h2>
+      <p class="lead">Cuéntanos qué necesitas construir para ponernos en contacto.</p>
+      <div class="info-list">
+        <div class="info-item"><div class="lbl">Llámanos</div><a class="val" href="tel:+519000000000">+51 9XX XXX XXX</a></div>
+        <div class="info-item"><div class="lbl">Escríbenos</div><a class="val" href="mailto:hola@totemstudio.pe">hola@totemstudio.pe</a></div>
+        <div class="info-item"><div class="lbl">Conversación rápida</div><a class="val" href="#" style="color:var(--red);">Conectar por WhatsApp →</a></div>
+        <div class="info-item"><div class="lbl">Síguenos</div><div class="socials"><a href="#">LinkedIn</a><a href="#">Instagram</a></div></div>
+      </div>
+    </div>
+
+    <form class="form" id="quoteForm">
+      <div class="field"><label>¿Cómo te llamas?</label><input type="text" name="nombre" placeholder="Nombre y apellido" required></div>
+      <div class="field two">
+        <div class="label-wrap"><label>Correo corporativo</label><input type="email" name="email" placeholder="tú@empresa.com" required></div>
+        <div class="label-wrap"><label>Nombre de tu empresa</label><input type="text" name="empresa" placeholder="Tu empresa" required></div>
+      </div>
+      <div class="field"><label>¿Qué solución necesitas?</label>
+        <select name="solucion" required>
+          <option value="">Selecciona una opción</option>
+          <option>Página Web</option>
+          <option>Tienda Virtual</option>
+          <option>Rediseño</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Presupuesto estimado</label>
+        <select name="presupuesto" required>
+          <option value="">Selecciona un rango</option>
+          <option>&lt; $1K USD</option>
+          <option>$1K – $2K USD</option>
+          <option>$2K – $4K USD</option>
+          <option>&gt; $4K USD</option>
+        </select>
+      </div>
+      <div class="field"><label>Objetivos del proyecto</label><textarea name="objetivos" placeholder="Cuéntanos brevemente sobre los objetivos del proyecto…"></textarea></div>
+      <button type="submit" class="btn btn-red">Enviar requerimiento <span class="arr">→</span></button>
+    </form>
+    <div class="form-done" id="formDone" style="display:none;">
+      <span class="mark"></span>
+      <h3>Requerimiento enviado.</h3>
+      <p>Gracias. Te responderemos en menos de 24 horas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="#top"><span class="mark"></span><span class="wm">Totem<br>Studio</span></a>
+      <div class="tag">Somos creativos, somos <b>Totem.</b></div>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h4>Servicios</h4>
+        <a href="#servicios">Páginas Corporativas</a>
+        <a href="#servicios">Tiendas Virtuales</a>
+        <a href="#servicios">Rediseño Web</a>
+      </div>
+      <div class="foot-col">
+        <h4>Estudio</h4>
+        <a href="#manifiesto">Manifiesto</a>
+        <a href="#portafolio">Portafolio</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+      <div class="foot-col">
+        <h4>Contacto</h4>
+        <a href="mailto:hola@totemstudio.pe">hola@totemstudio.pe</a>
+        <a href="#contacto">WhatsApp</a>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 Totem Studio. Marketing · Diseño · Desarrollo.</span>
+    <span>Hecho en Perú.</span>
+  </div>
+</footer>
+
+</div><!-- /.page-bg -->
+<script src="image-slot.js"></script>
+<script>
+  // Theme toggle + persistence
+  const root = document.documentElement;
+  const saved = localStorage.getItem('totem-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('totem-theme', next);
+  });
+
+  // Form submit -> thank-you state
+  const form = document.getElementById('quoteForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.style.display = 'none';
+    document.getElementById('formDone').style.display = 'block';
+  });
+</script>
+</body>
+</html>
